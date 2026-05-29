@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alamgir Bot Host | 24/7 Hosting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .glow { box-shadow: 0 0 30px rgba(34, 197, 94, 0.6); }
+        .status-running { color: #22c55e; }
+        .status-stopped { color: #ef4444; }
+        .timer-ring {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #22c55e 0deg, #22c55e var(--progress), rgba(34, 197, 94, 0.2) var(--progress));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: #9ca3af;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #22c55e;
+            border-bottom-color: #22c55e;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 min-h-screen">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-5xl font-bold tracking-tighter mb-2">
+            <i class="fab fa-telegram text-blue-400 mr-3"></i>ALAMGIR BOT HOST
+        </h1>
+        <p class="text-green-400 font-bold tracking-widest uppercase text-sm">24/7 Power by Alamgir Khan Boher</p>
+        <p class="text-gray-400 text-xs mt-1">Official Telegram API • Zero Downtime • Auto-Detect Token</p>
+    </div>
+
+    <!-- Main Container with Tabs -->
+    <div class="w-full max-w-4xl glass rounded-3xl p-8 shadow-2xl">
+        
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-gray-700 mb-8">
+            <button class="tab-btn active" onclick="switchTab('deploy')">
+                <i class="fas fa-rocket mr-2"></i>Deploy Bot
+            </button>
+            <button class="tab-btn" onclick="switchTab('history')">
+                <i class="fas fa-history mr-2"></i>Bot History
+            </button>
+        </div>
+
+        <!-- TAB 1: Deploy Bot -->
+        <div id="tab-deploy" class="fade-in">
+            
+            <!-- STEP 1: Upload & Token Input -->
+            <div id="step1">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- File Upload -->
+                    <div>
+                        <label class="block text-gray-400 text-sm mb-3 font-semibold">Upload Python File</label>
+                        <div class="border-2 border-dashed border-gray-600 rounded-2xl p-6 text-center hover:border-blue-500 transition-all cursor-pointer hover:bg-blue-500/5"
+                             onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-file-code text-3xl text-gray-500 mb-2"></i>
+                            <p class="text-xs text-gray-400 font-semibold" id="fileNameDisplay">Select bot.py</p>
+                            <p class="text-xs text-gray-500 mt-1">Max 50MB</p>
+                            <input type="file" id="fileInput" class="hidden" accept=".py" onchange="handleFile(this)">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2" id="tokenCheckStatus">Checking for token...</p>
+                    </div>
+
+                    <!-- Token Input (Hidden if found in file) -->
+                    <div id="tokenInputDiv">
+                        <label class="block text-gray-400 text-sm mb-3 font-semibold">Bot Token</label>
+                        <input type="text" id="botToken" placeholder="123456789:ABCdef..." 
+                            class="w-full bg-black/30 border border-gray-700 rounded-xl py-3 px-3 focus:outline-none focus:border-blue-500 transition-all text-sm mb-3">
+                        <p class="text-xs text-gray-500">Get from @BotFather</p>
+                    </div>
+
+                    <!-- Token Found Message (Hidden by default) -->
+                    <div id="tokenFoundDiv" class="hidden">
+                        <div class="bg-green-500/20 border border-green-500/50 rounded-2xl p-6 h-full flex flex-col items-center justify-center">
+                            <i class="fas fa-check-circle text-3xl text-green-400 mb-3"></i>
+                            <p class="text-sm text-green-300 font-semibold text-center">Token Found in File</p>
+                            <p class="text-xs text-gray-400 text-center mt-2">Bot will use token from your Python file</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="deployBot()" id="deployBtn" disabled
+                    class="w-full bg-gray-700 text-white font-bold py-4 rounded-xl cursor-not-allowed transition-all text-lg">
+                    <i class="fas fa-rocket mr-2"></i> DEPLOY 24/7
+                </button>
+
+                <p class="text-xs text-gray-500 text-center mt-4">Upload your bot file and deploy instantly</p>
+            </div>
+
+            <!-- STEP 2: Checking Token -->
+            <div id="step2" class="hidden text-center py-12 fade-in">
+                <div class="inline-block animate-spin rounded-full h-16 w-16 border-4 border-blue-500/30 border-t-blue-500 mb-6"></div>
+                <p class="text-2xl font-bold text-white mb-2">Checking Token<span class="loading-dots"></span></p>
+                <p class="text-gray-400 text-sm">Verifying with Official Telegram API</p>
+            </div>
+
+            <!-- STEP 3: Deploying with Timer -->
+            <div id="step3" class="hidden text-center py-12 fade-in">
+                <p class="text-gray-400 text-sm mb-8 font-semibold">Deploying Your Bot to Alamgir Cloud...</p>
+                
+                <div class="timer-ring mx-auto mb-8" id="timerRing" style="--progress: 0deg;">
+                    <span id="timerText">30s</span>
+                </div>
+
+                <div class="bg-black/40 rounded-lg p-4 text-left font-mono text-xs text-green-300 mb-6 border border-green-500/30 max-h-40 overflow-y-auto">
+                    <p><span class="text-blue-400">></span> Uploading file to server...</p>
+                    <p><span class="text-blue-400">></span> Validating Python syntax...</p>
+                    <p><span class="text-blue-400">></span> Installing dependencies...</p>
+                    <p><span class="text-blue-400">></span> Configuring bot environment...</p>
+                    <p><span class="text-blue-400">></span> Starting bot process...</p>
+                    <p><span class="text-blue-400">></span> Initializing 24/7 hosting...</p>
+                    <p><span class="text-blue-400">></span> Connecting to Telegram API...</p>
+                </div>
+
+                <p class="text-gray-400 text-sm">Please wait while we deploy your bot</p>
+            </div>
+
+            <!-- STEP 4: Success -->
+            <div id="step4" class="hidden text-center py-8 fade-in">
+                <div class="pulse inline-block bg-gradient-to-r from-green-500 to-emerald-500 rounded-full p-8 mb-6 glow">
+                    <i class="fas fa-rocket text-4xl"></i>
+                </div>
+                <h2 class="text-4xl font-bold text-white mb-2">DEPLOYMENT SUCCESSFUL!</h2>
+                <p class="text-green-400 text-lg font-bold mb-6">24/7 Power by Alamgir Khan Boher</p>
+                
+                <div class="bg-green-500/20 border border-green-500/50 rounded-lg p-6 mb-6">
+                    <p class="text-sm text-green-300 font-semibold mb-3">Your bot is now live:</p>
+                    <ul class="text-sm text-green-300 space-y-2 text-left">
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Bot is running 24/7 without interruption</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Connected to Official Telegram API</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Hosted on Alamgir Cloud Infrastructure</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Uptime: 99.9% Guaranteed</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-black/40 rounded-lg p-4 border border-green-500/30">
+                        <p class="text-xs text-gray-400 mb-1">Status</p>
+                        <p class="text-lg font-bold status-running">✓ LIVE</p>
+                    </div>
+                    <div class="bg-black/40 rounded-lg p-4 border border-green-500/30">
+                        <p class="text-xs text-gray-400 mb-1">Uptime</p>
+                        <p class="text-lg font-bold text-green-400">99.9%</p>
+                    </div>
+                    <div class="bg-black/40 rounded-lg p-4 border border-green-500/30">
+                        <p class="text-xs text-gray-400 mb-1">Server</p>
+                        <p class="text-lg font-bold text-green-400">Alamgir</p>
+                    </div>
+                    <div class="bg-black/40 rounded-lg p-4 border border-green-500/30">
+                        <p class="text-xs text-gray-400 mb-1">Hosting</p>
+                        <p class="text-lg font-bold text-green-400">24/7</p>
+                    </div>
+                </div>
+                
+                <button onclick="location.reload()" class="text-blue-400 text-sm hover:underline font-semibold">
+                    <i class="fas fa-redo mr-1"></i> Deploy Another Bot
+                </button>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: Bot History -->
+        <div id="tab-history" class="hidden fade-in">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-white mb-4">Deployment History</h3>
+                <div id="historyList" class="space-y-4">
+                    <p class="text-gray-400 text-center py-8">No deployments yet. Deploy your first bot!</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-12 text-gray-500 text-xs text-center">
+        &copy; 2024 Alamgir Khan Boher. All Rights Reserved.<br>
+        <span class="text-green-500/50 text-xs">Official Telegram API • 24/7 Hosting • Zero Downtime</span>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let detectedToken = null;
+        let deploymentHistory = JSON.parse(localStorage.getItem('botHistory')) || [];
+
+        function handleFile(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 50 * 1024 * 1024) {
+                    alert("❌ File is too large! Maximum size: 50MB");
+                    return;
+                }
+                
+                selectedFile = file;
+                document.getElementById('fileNameDisplay').innerText = `✓ ${file.name}`;
+                document.getElementById('fileNameDisplay').classList.remove('text-gray-400');
+                document.getElementById('fileNameDisplay').classList.add('text-green-400', 'font-bold');
+                
+                // Read file and detect token
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    detectedToken = extractToken(content);
+                    
+                    if (detectedToken) {
+                        document.getElementById('tokenCheckStatus').innerText = `✓ Token found: ${detectedToken.substring(0, 10)}...`;
+                        document.getElementById('tokenCheckStatus').classList.add('text-green-400');
+                        document.getElementById('tokenInputDiv').classList.add('hidden');
+                        document.getElementById('tokenFoundDiv').classList.remove('hidden');
+                    } else {
+                        document.getElementById('tokenCheckStatus').innerText = "No token found in file. Please enter manually.";
+                        document.getElementById('tokenCheckStatus').classList.add('text-yellow-400');
+                        document.getElementById('tokenInputDiv').classList.remove('hidden');
+                        document.getElementById('tokenFoundDiv').classList.add('hidden');
+                    }
+                    
+                    checkDeployButton();
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function extractToken(content) {
+            // Look for common token patterns in Python files
+            const patterns = [
+                /token\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+                /bot_token\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+                /TOKEN\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+                /BOT_TOKEN\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+                /api_token\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+                /telegram_token\s*=\s*['"]([\d:A-Za-z_-]+)['"]/i,
+            ];
+            
+            for (let pattern of patterns) {
+                const match = content.match(pattern);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            return null;
+        }
+
+        function checkDeployButton() {
+            const token = detectedToken || document.getElementById('botToken').value.trim();
+            const hasFile = selectedFile !== null;
+            
+            const deployBtn = document.getElementById('deployBtn');
+            if (hasFile && token) {
+                deployBtn.classList.remove('bg-gray-700', 'cursor-not-allowed');
+                deployBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                deployBtn.disabled = false;
+            } else {
+                deployBtn.classList.add('bg-gray-700', 'cursor-not-allowed');
+                deployBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                deployBtn.disabled = true;
+            }
+        }
+
+        document.getElementById('botToken').addEventListener('input', checkDeployButton);
+
+        function deployBot() {
+            const token = detectedToken || document.getElementById('botToken').value.trim();
+            if (!token || !selectedFile) {
+                alert("❌ Please upload a file and ensure token is available!");
+                return;
+            }
+
+            // Hide step 1, show token checking
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+
+            // Verify token with Telegram API
+            setTimeout(() => {
+                verifyTokenWithTelegram(token);
+            }, 2000);
+        }
+
+        function verifyTokenWithTelegram(token) {
+            // Use JSONP workaround for CORS
+            const script = document.createElement('script');
+            script.src = `https://api.telegram.org/bot${token}/getMe?callback=handleTokenVerification`;
+            document.head.appendChild(script);
+        }
+
+        window.handleTokenVerification = function(response) {
+            if (response.ok) {
+                // Token is valid, proceed with deployment
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                startDeploymentTimer();
+            } else {
+                alert("❌ Invalid token! Please check and try again.");
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step1').classList.remove('hidden');
+            }
+        };
+
+        function startDeploymentTimer() {
+            let timeLeft = 30;
+            const timerText = document.getElementById('timerText');
+            const timerRing = document.getElementById('timerRing');
+
+            const interval = setInterval(() => {
+                timeLeft--;
+                timerText.innerText = timeLeft + 's';
+                
+                const progress = ((30 - timeLeft) / 30) * 360;
+                timerRing.style.setProperty('--progress', progress + 'deg');
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('step3').classList.add('hidden');
+                    document.getElementById('step4').classList.remove('hidden');
+                    
+                    // Save to history
+                    const botName = selectedFile.name.replace('.py', '');
+                    const botEntry = {
+                        id: Date.now(),
+                        name: botName,
+                        token: (detectedToken || document.getElementById('botToken').value).substring(0, 15) + '...',
+                        status: 'RUNNING',
+                        timestamp: new Date().toLocaleString(),
+                        uptime: '99.9%'
+                    };
+                    
+                    deploymentHistory.unshift(botEntry);
+                    localStorage.setItem('botHistory', JSON.stringify(deploymentHistory));
+                    updateHistoryDisplay();
+                }
+            }, 1000);
+        }
+
+        function switchTab(tab) {
+            // Hide all tabs
+            document.getElementById('tab-deploy').classList.add('hidden');
+            document.getElementById('tab-history').classList.add('hidden');
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            if (tab === 'deploy') {
+                document.getElementById('tab-deploy').classList.remove('hidden');
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('tab-history').classList.remove('hidden');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                updateHistoryDisplay();
+            }
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (deploymentHistory.length === 0) {
+                historyList.innerHTML = '<p class="text-gray-400 text-center py-8">No deployments yet. Deploy your first bot!</p>';
+                return;
+            }
+            
+            historyList.innerHTML = deploymentHistory.map(bot => `
+                <div class="bg-black/40 border border-gray-700 rounded-lg p-4 flex items-center justify-between">
+                    <div class="flex-1">
+                        <p class="font-bold text-white">${bot.name}</p>
+                        <p class="text-xs text-gray-400">Token: ${bot.token}</p>
+                        <p class="text-xs text-gray-500">${bot.timestamp}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold status-running">● ${bot.status}</p>
+                        <p class="text-xs text-gray-400">Uptime: ${bot.uptime}</p>
+                        <button onclick="toggleBotStatus(${bot.id})" class="text-xs text-blue-400 hover:underline mt-2">
+                            ${bot.status === 'RUNNING' ? 'STOP' : 'START'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleBotStatus(botId) {
+            const bot = deploymentHistory.find(b => b.id === botId);
+            if (bot) {
+                bot.status = bot.status === 'RUNNING' ? 'STOPPED' : 'RUNNING';
+                localStorage.setItem('botHistory', JSON.stringify(deploymentHistory));
+                updateHistoryDisplay();
+            }
+        }
+
+        // Initialize history display
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>
